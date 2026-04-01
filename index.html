@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Test Fetch + PHP</title>
+    <style>
+        body { font-family: sans-serif; padding: 50px; text-align: center; }
+        input { padding: 10px; font-size: 1.1rem; border: 2px solid #ccc; border-radius: 5px; }
+        .dispo { color: green; font-weight: bold; }
+        .pris { color: red; font-weight: bold; }
+        #status { margin-top: 10px; min-height: 20px; }
+    </style>
+</head>
+<body>
+
+    <h2>Vérifier la disponibilité du pseudo</h2>
+    <input type="text" id="pseudoInput" placeholder="Tapez un pseudo...">
+    <div id="status"></div>
+
+    <script>
+        const input = document.getElementById('pseudoInput');
+        const status = document.getElementById('status');
+
+        // On écoute quand l'utilisateur finit de taper
+        input.addEventListener('keyup', () => {
+            const valeur = input.value;
+
+            if (valeur.length < 3) {
+                status.innerText = "Trop court...";
+                return;
+            }
+
+            // --- LA MAGIE DU FETCH ---
+            // 1. On appelle le fichier PHP avec le pseudo en paramètre GET
+            fetch('check_user.php?pseudo=' + valeur)
+                .then(reponse => reponse.json()) // 2. On transforme la réponse du PHP en objet JS
+                .then(data => {
+                    // 3. On utilise les données envoyées par le PHP
+                    if (data.disponible) {
+                        status.innerHTML = `<span class="dispo">${data.message} (${data.timestamp})</span>`;
+                        input.style.borderColor = "green";
+                    } else {
+                        status.innerHTML = `<span class="pris">${data.message}</span>`;
+                        input.style.borderColor = "red";
+                    }
+                })
+                .catch(erreur => {
+                    console.error("Erreur lors du fetch :", erreur);
+                });
+        });
+    </script>
+</body>
+</html>
